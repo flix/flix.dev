@@ -126,7 +126,7 @@ export const regionExample = `///
 ///
 def sort(l: List[a]): List[a] \\ {} with Order[a] =
     region r {
-        List.toArray(r,l) !> Array.sort! |> Array.toList
+        List.toArray(r,l) !> Array.sort |> Array.toList
     }
 
 ///
@@ -135,11 +135,11 @@ def sort(l: List[a]): List[a] \\ {} with Order[a] =
 ///
 def toString(l: List[a]): String with ToString[a] =
     region r {
-        let sb = StringBuilder.new(r);
+        let sb = StringBuilder.empty(r);
         foreach (x <- l) {
-            StringBuilder.appendString!("\${x} :: ", sb)
+            StringBuilder.appendString("\${x} :: ", sb)
         };
-        StringBuilder.appendString!("Nil", sb);
+        StringBuilder.appendString("Nil", sb);
         StringBuilder.toString(sb)
     }`;
 
@@ -193,26 +193,26 @@ def parMap(f: a -> b, l: List[a]): List[b] = match l {
             yield r :: rs
 }`;
 
-export const concurrencyExample = `def main(): Unit \\ IO =
+export const concurrencyExample = `def main(): Unit \\ { Chan, NonDet, IO } =
     region rc {
         // A channel which can buffer one message.
-        let (tx, rx) = Channel.buffered(rc, 1);
+        let (tx, rx) = Channel.buffered(1);
         spawn say("Meow!", tx) @ rc; // thread 1
         spawn say("Woof!", tx) @ rc; // thread 2
         Channel.recv(rx) |> println
     } // Execution is blocked until both threads finish.
 
 /// Sends the string s on the given channel tx.
-def say(s: String, tx: Sender[String, r]): Unit \\ r =
+def say(s: String, tx: Sender[String]): Unit \\ Chan =
     Channel.send(s, tx)`;
 
 export const traitsExample = `trait Eq[a] {
-    def eq(x: a, y: a): Bool
-    def neq(x: a, y: a): Bool = not Eq.eq(x, y)
+    pub def eq(x: a, y: a): Bool
+    pub def neq(x: a, y: a): Bool = not Eq.eq(x, y)
 }
 
 instance Eq[(a1, a2)] with Eq[a1], Eq[a2] {
-    def eq(t1: (a1, a2), t2: (a1, a2)): Bool =
+    pub def eq(t1: (a1, a2), t2: (a1, a2)): Bool =
         let (x1, x2) = t1;
         let (y1, y2) = t2;
         x1 == y1 and x2 == y2
@@ -223,12 +223,12 @@ export const hktExample = `trait Foldable[t : Type -> Type] {
     ///
     /// Left-associative fold of a structure.
     ///
-    def foldLeft(f: (b, a) -> b \\ ef, s: b, t: t[a]): b \\ ef
+    pub def foldLeft(f: (b, a) -> b \\ ef, s: b, t: t[a]): b \\ ef
 
     ///
     /// Right-associative fold of a structure.
     ///
-    def foldRight(f: (a, b) -> b \\ ef, s: b, t: t[a]): b \\ ef
+    pub def foldRight(f: (a, b) -> b \\ ef, s: b, t: t[a]): b \\ ef
 
 }`;
 
@@ -238,13 +238,13 @@ export const associatedTypesExample = `trait Coll[a] {
     type Elm
 
     /// Converts the collection to a list of its elements.
-    def toList(coll: a): List[Coll.Elm[a]]
+    pub def toList(coll: a): List[Coll.Elm[a]]
 }
 
 instance Coll[Map[k, v]] {
     type Elm = (k, v)
 
-    def toList(m: Map[k, v]): List[(k, v)] = ...
+    pub def toList(m: Map[k, v]): List[(k, v)] = ???
 }`;
 
 export const associatedEffectsExample = `trait Coll[a] {
@@ -253,17 +253,17 @@ export const associatedEffectsExample = `trait Coll[a] {
     type Elm
 
     /// The effect associated with the collection.
-    type Aef
+    type Aef: Eff
 
     /// Converts the collection to a list of its elements.
-    def toList(coll: a): List[Coll.Elm[a]] \\ Coll.Aef[a]
+    pub def toList(coll: a): List[Coll.Elm[a]] \\ Coll.Aef[a]
 }
 
 instance Coll[MutMap[k, v, r]] {
     type Elm = (k, v)
     type Aef = r
 
-    def toList(m: Map[k, v]): List[(k, v)] \\ r = ...
+    pub def toList(m: MutMap[k, v, r]): List[(k, v)] \\ r = ???
 }`;
 
 export const monadicForExample = `def divide(x: Int32, y: Int32): Option[Int32] =
@@ -276,9 +276,9 @@ def f(): Option[Int32] =
         z <- divide(9, y)
     ) yield x + y + z`;
 
-export const applicativeForExample = `def validateUser(s: String): Validation[Err, String] = ...
+export const applicativeForExample = `def validateUser(s: String): Validation[Err, String] = ???
 
-def validatePass(s: String): Validation[Err, String] = ...
+def validatePass(s: String): Validation[Err, String] = ???
 
 def conn(u: String, p: String): Validation[Err, Connection] =
     forA (
@@ -297,7 +297,7 @@ def main(): Unit \\ IO =
         w.append("Hello World\\n");
         w.close()
     } catch {
-        case ex: IOException =>
+        case _: IOException =>
             println("Unable to write file")
     }`;
 
@@ -338,30 +338,31 @@ export const testOutput = `Running 2 tests...
 Passed: 2, Failed: 0. Skipped: 0. Elapsed: 2.1ms.`;
 
 export const manifestExample = `[package]
-name        = "hello-world"
-description = "A simple Flix package"
-version     = "0.1.0"
-license     = "Apache-2.0"
+version = "0.1.0"
+flix    = "0.81.0"
 
 [dependencies]
-"github:flix/museum" = "1.4.0"
+"github:flix/museum-clerk" = { version = "2.1.3", mount = "clerk" }
 
 [mvn-dependencies]
 "org.apache.commons:commons-lang3" = "3.12.0"`;
 
-export const manifestOutput = `Found \`flix.toml'. Checking dependencies...
+export const manifestOutput = `Found 'flix.toml'. Checking dependencies...
 Resolving Flix dependencies...
-  Downloading \`flix/museum.toml\` (v1.4.0)... OK.
-  Downloading \`flix/museum.fpkg\` (v1.4.0)... OK.
+  Downloading \`flix.toml\` from \`flix/museum-clerk\` (v2.1.3)... OK.
+Downloading Flix dependencies...
+  Downloading \`package.fpkg\` from \`flix/museum-clerk\` (v2.1.3)... OK.
 Resolving Maven dependencies...
-  Adding \`org.apache.commons:commons-lang3' (3.12.0).
+  Adding \`org.apache.commons:commons-lang3' (v3.12.0).
+  Running Maven dependency resolver.
+Downloading external jar dependencies...
 Dependency resolution completed.`;
 
 export const datalogExample = `def reachable(g: List[(String, Int32, String)], minSpeed: Int32): List[(String, String)] =
     let facts = inject g into Road/3;
     let rules = #{
-        Path(x, y) :- Road(x, maxSpeed, y), if maxSpeed >= minSpeed.
-        Path(x, z) :- Path(x, y), Road(y, maxSpeed, z), if maxSpeed >= minSpeed.
+        Path(x, y) :- Road(x, maxSpeed, y), if (maxSpeed >= minSpeed).
+        Path(x, z) :- Path(x, y), Road(y, maxSpeed, z), if (maxSpeed >= minSpeed).
     };
     query facts, rules select (src, dst) from Path(src, dst) |> Foldable.toList`;
 
