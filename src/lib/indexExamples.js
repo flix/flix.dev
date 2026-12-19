@@ -150,15 +150,15 @@ export const structsExample = `struct Person[r] {
 
 mod Person {
     /// Creates a fresh \`Person\` in the region \`rc\`.
-    pub def mkPerson(name: String, rc: Region[r]): Person[r] \\ r =
+    pub def mkPerson(name: String, rc: Region[r]): Person[r] \\ Write[r] =
         new Person @ rc { name = name, age = 0 }
 
     /// Increments the age of the given person \`p\`.
-    pub def birthday(p: Person[r]): Unit \\ r =
+    pub def birthday(p: Person[r]): Unit \\ { Read[r], Write[r] } =
         p->age = p->age + 1
 
     /// Returns a description of the given person \`p\`.
-    pub def describe(p: Person[r]): String \\ r =
+    pub def describe(p: Person[r]): String \\ Read[r] =
         "\${p->name} is \${p->age} years old"
 }`;
 
@@ -261,9 +261,9 @@ export const associatedEffectsExample = `trait Coll[a] {
 
 instance Coll[MutMap[k, v, r]] {
     type Elm = (k, v)
-    type Aef = r
+    type Aef = Read[r]
 
-    pub def toList(m: MutMap[k, v, r]): List[(k, v)] \\ r = ???
+    pub def toList(m: MutMap[k, v, r]): List[(k, v)] \\ Read[r] = ???
 }`;
 
 export const monadicForExample = `def divide(x: Int32, y: Int32): Option[Int32] =
@@ -369,7 +369,7 @@ export const datalogExample = `def reachable(g: List[(String, Int32, String)], m
 export const optimizerExample = `/// Sums \`f\` applied to every element of \`arr\`.
 /// Polymorphic in \`a\`, higher-order in \`f\`, and
 /// generic over the region \`r\` the array lives in.
-def sumWith(f: a -> Int32, arr: Array[a, r]): Int32 \\ r =
+def sumWith(f: a -> Int32, arr: Array[a, r]): Int32 \\ Read[r] =
     Array.foldLeft((acc, x) -> acc + f(x), 0, arr)
 
 def main(): Unit \\ IO =
