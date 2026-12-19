@@ -339,7 +339,7 @@ Passed: 2, Failed: 0. Skipped: 0. Elapsed: 2.1ms.`;
 
 export const manifestExample = `[package]
 version = "0.1.0"
-flix    = "0.81.0"
+flix    = "0.82.2"
 
 [dependencies]
 "github:flix/museum-clerk" = { version = "2.1.3", mount = "clerk" }
