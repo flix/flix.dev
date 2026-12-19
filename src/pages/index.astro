@@ -150,10 +150,12 @@ const vscodeSlides = [
       <p>
         The Flix Standard Library comes with a rich collection of built-in
         effects, including <code>Clock</code>, <code>Console</code>, <code
-          >Env</code
-        >, <code>FileSystem</code>, <code>Http</code>, <code>Logger</code>, <code
+          >Dns</code
+        >, <code>Env</code>, <code>Exit</code>, <code>FileSystem</code>, <code
+          >Http</code
+        >, <code>Https</code>, <code>Logger</code>, <code>Ping</code>, <code
           >Process</code
-        >, and <code>Random</code>.
+        >, <code>Random</code>, <code>Sleep</code>, and <code>TcpConnect</code>.
       </p>
       <p>
         Every library effect has a default handler, hence programs can use it
@@ -352,6 +354,10 @@ const vscodeSlides = [
         substructure of a formal parameter. The check supports tree recursion,
         functions with multiple parameters, local definitions, and higher-order
         functions.
+      </p>
+      <p>
+        Similarly, the <code>@Tailrec</code> annotation asks the compiler to
+        verify that every self-recursive call is in tail position.
       </p>
     </Feature>
 
@@ -568,6 +574,10 @@ const vscodeSlides = [
             <b>Inlay Hints</b>
             <ul><li>Shows inline type information.</li></ul>
           </li>
+          <li>
+            <b>Formatting</b>
+            <ul><li>Format a file from the editor.</li></ul>
+          </li>
         </ul>
       </div>
 
@@ -588,12 +598,20 @@ const vscodeSlides = [
             </ul>
           </li>
           <li>
+            <b>Signature Help</b>
+            <ul><li>Shows parameters as you type a call.</li></ul>
+          </li>
+          <li>
             <b>Jump to Definition</b>
             <ul>
               <li>Jump to the definition of any function.</li>
               <li>Jump to the definition of any local variable.</li>
               <li>Jump to the definition of any enum.</li>
             </ul>
+          </li>
+          <li>
+            <b>Quick Fixes</b>
+            <ul><li>Fix a missing import or effect.</li></ul>
           </li>
         </ul>
       </div>
@@ -629,6 +647,10 @@ const vscodeSlides = [
               <li>Run main from within the editor.</li>
               <li>Run tests from within the editor.</li>
             </ul>
+          </li>
+          <li>
+            <b>Folding</b>
+            <ul><li>Fold comments out of view.</li></ul>
           </li>
         </ul>
       </div>
@@ -721,6 +743,18 @@ const vscodeSlides = [
               <td>flix</td>
               <td>OUnit, alcotest</td>
               <td>HUnit, tasty</td>
+            </tr>
+            <tr>
+              <td>Formatter</td>
+              <td>flix</td>
+              <td>ocamlformat</td>
+              <td>ormolu</td>
+            </tr>
+            <tr>
+              <td>Doc Tool</td>
+              <td>flix</td>
+              <td>odoc</td>
+              <td>haddock</td>
             </tr>
             <tr>
               <td>Build Tool</td>

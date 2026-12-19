@@ -312,6 +312,15 @@ export const terminationExample = `enum Tree[a] {
 def size(t: Tree[Int32]): Int32 = match t {
     case Tree.Leaf(_)    => 1
     case Tree.Node(l, r) => size(l) + size(r)
+}
+
+/// The compiler also verifies that the recursive
+/// call in \`last\` is in tail position.
+@Terminates @Tailrec
+def last(l: List[a]): Option[a] = match l {
+    case Nil      => None
+    case x :: Nil => Some(x)
+    case _ :: rs  => last(rs)
 }`;
 
 export const testExample = `use Assert.{assertEq, assertErr}
