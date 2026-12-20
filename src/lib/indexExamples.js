@@ -388,6 +388,24 @@ Resolving Maven dependencies...
 Downloading external jar dependencies...
 Dependency resolution completed.`;
 
+// The two blocks of the Supply-Chain Security row: the dependency as the
+// manifest above declares it, with no security setting, and an E3685 error
+// for an unchecked cast in it under the default 'plain' security context. The
+// error follows the format in SafetyError.scala but was written by hand, not
+// captured from a compiler run. It is cut down to its first lines, and the
+// rule of dashes in the header is shortened from 80 columns to fit the code
+// column.
+export const securityManifest = `[dependencies]
+"github:flix/museum-clerk" = { version = "2.1.3", mount = "clerk" }`;
+
+export const securityOutput = `-- Safety Error [E3685] --------- museum-clerk-2.1.3.fpkg:src/Clerk.flix
+
+>> Operation not permitted in 'plain' security context.
+
+14 |     unchecked_cast(println(msg) as _ \\ {})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         not permitted`;
+
 export const datalogExample = `def reachable(g: List[(String, Int32, String)], minSpeed: Int32): List[(String, String)] =
     let facts = inject g into Road/3;
     let rules = #{
