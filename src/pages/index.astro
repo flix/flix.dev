@@ -30,6 +30,8 @@ import {
   testOutput,
   manifestExample,
   manifestOutput,
+  securityManifest,
+  securityOutput,
   datalogExample,
   optimizerExample,
   optimizerBytecode,
@@ -417,7 +419,23 @@ const vscodeSlides = [
       </p>
     </Feature>
 
-    <Feature title="Built-in Test Framework" code={testExample}>
+    <Feature title="Supply-Chain Security">
+      <Fragment slot="code">
+        <PlainSnippet code={securityManifest} />
+        <PlainSnippet code={securityOutput} />
+      </Fragment>
+      <p>
+        To guard against supply-chain attacks, Flix compiles every dependency in
+        a <i>security context</i> that limits which language features it can use.
+      </p>
+      <p>
+        By default, a dependency cannot use Java interoperability or unchecked
+        casts. On the right, a package casts an <code>IO</code> expression to
+        pure, and the compiler rejects it.
+      </p>
+    </Feature>
+
+    <Feature title="Built-in Test Framework" code={testExample} codeLeft>
       <PlainSnippet code={testOutput} slot="code" />
       <p>
         Flix comes with a built-in test framework. A test is a function marked
