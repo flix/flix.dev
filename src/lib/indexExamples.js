@@ -286,6 +286,27 @@ def conn(u: String, p: String): Validation[Err, Connection] =
         pass <- validatePass(p)
     ) yield Connection(user, pass)`;
 
+export const jsonExample = `use Util.Json
+use Util.Json.FromJson
+use Util.Json.JsonError
+
+enum Person(String, Int32)
+
+instance FromJson[Person] {
+    pub def fromJson(j: Json): Result[JsonError, Person] =
+        forM (
+            name <- FromJson.decodeAtKey("name", j);
+            age  <- FromJson.decodeAtKey("age", j)
+        ) yield Person.Person(name, age)
+}
+
+/// Decodes a JSON array of people. For example, the input
+///   [{"name": "Ada", "age": 28},
+///    {"name": "Alan", "age": "31"}]
+/// fails with: type mismatch: expected Int32 at /1/age
+def decodePeople(s: String): Result[JsonError, List[Person]] =
+    Json.decode(s)`;
+
 export const javaInteropExample = `import java.io.File
 import java.io.FileWriter
 import java.io.IOException

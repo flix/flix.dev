@@ -23,6 +23,7 @@ import {
   associatedEffectsExample,
   monadicForExample,
   applicativeForExample,
+  jsonExample,
   javaInteropExample,
   terminationExample,
   testExample,
@@ -331,7 +332,33 @@ const vscodeSlides = [
       </p>
     </Feature>
 
-    <Feature title="Seamless Java Interoperability" code={javaInteropExample}>
+    <Feature title="Built-in JSON Support" code={jsonExample}>
+      <p>
+        The Flix Standard Library has built-in support for JSON. The <code
+          >Util.Json</code
+        > module offers a JSON data type, a parser, and both a compact and a
+        pretty printer.
+      </p>
+      <p>
+        The <code>ToJson</code> and <code>FromJson</code> traits convert typed
+        values to and from JSON. Both come with instances for <code
+          >Option</code
+        >, <code>List</code>, <code>Map</code>, and tuples, so an instance for a
+        new type is assembled from those of its parts.
+      </p>
+      <p>
+        Decoding returns a <code>Result</code>, and a failure carries the path
+        to the value that caused it. For example, the code on the right reports <code
+          >/1/age</code
+        >: the age of the second person is not a number.
+      </p>
+    </Feature>
+
+    <Feature
+      title="Seamless Java Interoperability"
+      code={javaInteropExample}
+      codeLeft
+    >
       <p>
         Flix supports seamless Java interoperability, making it possible to
         reuse code from the Java Standard Library and the Java ecosystem, e.g.,
@@ -343,7 +370,7 @@ const vscodeSlides = [
       </p>
     </Feature>
 
-    <Feature title="Termination Checking" code={terminationExample} codeLeft>
+    <Feature title="Termination Checking" code={terminationExample}>
       <p>
         Flix supports the <code>@Terminates</code> annotation, which asks the compiler
         to verify that a function is structurally recursive &mdash; and hence guaranteed
@@ -361,16 +388,16 @@ const vscodeSlides = [
       </p>
     </Feature>
 
-    <Feature title="Build and Package Management">
+    <Feature title="Build and Package Management" codeLeft>
       <Fragment slot="code">
         <PlainSnippet code={manifestExample} />
         <PlainSnippet code={manifestOutput} />
       </Fragment>
       <p>
         Flix has its own build tool and package manager. A project is described
-        by a single <code>flix.toml</code> manifest, shown on the right, and <code
+        by a single <code>flix.toml</code> manifest, shown on the left, and <code
           >flix init</code
-        > writes the first one for you.
+        > creates the first one for you.
       </p>
       <p>
         Dependencies are Flix packages published on GitHub, or JARs published on
@@ -390,7 +417,7 @@ const vscodeSlides = [
       </p>
     </Feature>
 
-    <Feature title="Built-in Test Framework" code={testExample} codeLeft>
+    <Feature title="Built-in Test Framework" code={testExample}>
       <PlainSnippet code={testOutput} slot="code" />
       <p>
         Flix comes with a built-in test framework. A test is a function marked
